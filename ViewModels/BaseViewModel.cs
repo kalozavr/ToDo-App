@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace TodoApp.ViewModels
@@ -7,7 +7,8 @@ namespace TodoApp.ViewModels
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        // Uses CallerMemberName so property setters can raise notifications without repeating their own names.
+        // Tells the UI that a property changed.
+        // CallerMemberName adds the property name for us.
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

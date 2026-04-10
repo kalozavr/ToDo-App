@@ -1,12 +1,13 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using TodoApp.Commands;
 using TodoApp.Models;
 using TodoApp.Services;
-using System.ComponentModel;
-using System.Collections.Generic;
 
 namespace TodoApp.ViewModels
 {
+    // Connects the window to the task data and the buttons.
     public class MainViewModel : BaseViewModel
     {
         private string _newTaskTitle = string.Empty;
@@ -17,6 +18,8 @@ namespace TodoApp.ViewModels
             {
                 _newTaskTitle = value;
                 OnPropertyChanged();
+
+                // Refresh the Add and Update buttons when the title changes.
                 AddTaskCommand?.RaiseCanExecuteChanged();
                 UpdateTaskCommand?.RaiseCanExecuteChanged();
             }
@@ -44,7 +47,7 @@ namespace TodoApp.ViewModels
 
                 if (_selectedTask != null)
                 {
-                    // Mirror the selected task into the form fields so the same panel can be used for editing.
+                    // Put the selected task into the form so the user can edit it.
                     NewTaskTitle = _selectedTask.Title;
                     NewTaskDescription = _selectedTask.Description;
                     SelectedPriority = _selectedTask.Priority;
@@ -89,8 +92,10 @@ namespace TodoApp.ViewModels
             }
         }
 
+        // These values are shown in the priority drop-down.
         public List<string> Priorities { get; } = new List<string> { "Low", "Medium", "High" };
 
+        // These values are shown in the category drop-down.
         public List<string> Categories { get; } = new List<string> { "General", "Study", "Work", "Personal" };
 
         private readonly TaskService _taskService;
@@ -102,14 +107,17 @@ namespace TodoApp.ViewModels
         public MainViewModel()
         {
             _taskService = new TaskService();
+
+            // Load saved tasks when the app opens.
             Tasks = _taskService.LoadTasks();
 
             foreach (var task in Tasks)
             {
-                // Persist checkbox and inline task edits immediately when an existing task changes.
+                // Save changes made directly on a task, like the Completed checkbox.
                 task.PropertyChanged += Task_PropertyChanged;
             }
 
+            // Connect UI buttons to the methods below.
             AddTaskCommand = new RelayCommand(AddTask, CanAddTask);
             DeleteTaskCommand = new RelayCommand<TaskItem>(DeleteTask);
             UpdateTaskCommand = new RelayCommand(UpdateTask, CanUpdateTask);
@@ -117,11 +125,13 @@ namespace TodoApp.ViewModels
 
         private bool CanAddTask()
         {
+            // A task needs at least a title before it can be added.
             return !string.IsNullOrWhiteSpace(NewTaskTitle);
         }
 
         private void AddTask()
         {
+            // Create a new task from the values currently in the form.
             var newTask = new TaskItem
             {
                 Title = NewTaskTitle,
@@ -132,16 +142,18 @@ namespace TodoApp.ViewModels
                 IsCompleted = false
             };
 
+            // Save later changes made directly on this task too.
             newTask.PropertyChanged += Task_PropertyChanged;
             Tasks.Add(newTask);
 
             _taskService.SaveTasks(Tasks);
 
-            // Reset the form after adding so the next task starts from a clean state.
+            // Clear the form after adding the task.
             NewTaskTitle = string.Empty;
             NewTaskDescription = string.Empty;
             SelectedPriority = "Medium";
             SelectedCategory = "General";
+            SelectedDueDate = null;
         }
 
         private void DeleteTask(TaskItem task)
@@ -149,6 +161,7 @@ namespace TodoApp.ViewModels
             if (task == null)
                 return;
 
+            // Stop listening to this task before removing it.
             task.PropertyChanged -= Task_PropertyChanged;
             Tasks.Remove(task);
             _taskService.SaveTasks(Tasks);
@@ -156,6 +169,7 @@ namespace TodoApp.ViewModels
 
         private bool CanUpdateTask()
         {
+            // Update only works when a task is selected and the title is not empty.
             return SelectedTask != null && !string.IsNullOrWhiteSpace(NewTaskTitle);
         }
 
@@ -164,7 +178,7 @@ namespace TodoApp.ViewModels
             if (SelectedTask == null)
                 return;
 
-            // Update the existing task instance so bindings refresh in place inside the list.
+            // Change the selected task instead of creating a new one.
             SelectedTask.Title = NewTaskTitle;
             SelectedTask.Description = NewTaskDescription;
             SelectedTask.Priority = SelectedPriority;
@@ -173,6 +187,7 @@ namespace TodoApp.ViewModels
 
             _taskService.SaveTasks(Tasks);
 
+            // Clear the form and leave edit mode.
             NewTaskTitle = string.Empty;
             NewTaskDescription = string.Empty;
             SelectedPriority = "Medium";
@@ -183,7 +198,7 @@ namespace TodoApp.ViewModels
 
         private void Task_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            // Any change on a task item should be persisted, including completion toggles from the list.
+            // Save right away when a task changes in the list.
             _taskService.SaveTasks(Tasks);
         }
     }

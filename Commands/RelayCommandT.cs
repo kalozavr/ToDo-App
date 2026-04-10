@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Windows.Input;
 
 namespace TodoApp.Commands
 {
+    // Command used when the action needs a value, like the task to delete.
     public class RelayCommand<T> : ICommand
     {
         private readonly Action<T> _execute;
@@ -16,7 +17,7 @@ namespace TodoApp.Commands
 
         public bool CanExecute(object? parameter)
         {
-            // Prevent invalid casts when a value type command parameter is missing.
+            // Stop here if WPF did not give us a value for a required value type.
             if (parameter == null && typeof(T).IsValueType)
                 return false;
 
@@ -25,7 +26,7 @@ namespace TodoApp.Commands
 
         public void Execute(object? parameter)
         {
-            // Mirror CanExecute so a null value type parameter is ignored safely.
+            // Use the same safety check here before trying to use the value.
             if (parameter == null && typeof(T).IsValueType)
                 return;
 
@@ -36,6 +37,7 @@ namespace TodoApp.Commands
 
         public void RaiseCanExecuteChanged()
         {
+            // Ask WPF to refresh the enabled state of the control.
             CanExecuteChanged?.Invoke(this, EventArgs.Empty);
         }
     }

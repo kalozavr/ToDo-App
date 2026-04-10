@@ -1,8 +1,9 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace TodoApp.Models
 {
+    // Stores the data for one task in the list.
     public class TaskItem : INotifyPropertyChanged
     {
         private string _title = string.Empty;
@@ -75,6 +76,7 @@ namespace TodoApp.Models
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
+            // This updates the UI when one of the task values changes.
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }

@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using TodoApp.ViewModels;
 
 namespace TodoApp
@@ -8,6 +8,8 @@ namespace TodoApp
         public MainWindow()
         {
             InitializeComponent();
+
+            // Set up the data source for the bindings in the XAML.
             DataContext = new MainViewModel();
         }
     }
